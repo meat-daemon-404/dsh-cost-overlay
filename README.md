@@ -2,7 +2,7 @@
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](https://github.com/meat-daemon-404/dsh-cost-overlay)
-[![Tests](https://img.shields.io/badge/Tests-41%2F41_Passing-2ea44f)](https://github.com/meat-daemon-404/dsh-cost-overlay)
+[![Tests](https://img.shields.io/badge/Tests-Vitest-6E9F18)](https://github.com/meat-daemon-404/dsh-cost-overlay/tree/master/tests)
 
 > **Real-Time DeepSeek API Token Cost Overlay, Disk-Cache Savings Calculator & Markdown/CSV Audit Exporter for DeepSeek Harness (DSH) Web GUI**
 
@@ -24,7 +24,7 @@ git clone https://github.com/meat-daemon-404/dsh-cost-overlay.git
 cd dsh-cost-overlay
 npm install
 
-# Run the 41-test verification suite
+# Run the pricing and projection unit tests
 npm test
 
 # Build plugin bundle
