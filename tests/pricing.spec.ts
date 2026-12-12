@@ -14,8 +14,8 @@ import {
   regimeAt,
 } from '../src/core/pricing.ts'
 
-/** A fixed instant: 2026-08-16 12:00 local (flat regime, before the switch). */
-const FLAT_NOON = new Date(2026, 7, 16, 12, 0, 0)
+/** A fixed instant: 2026-08-16 12:00 UTC (flat regime, before the switch). */
+const FLAT_NOON = new Date('2026-08-16T12:00:00Z')
 /** A fixed instant: 2026-08-17 10:00 local (valley regime, peak window). */
 const VALLEY_PEAK = new Date(2026, 7, 17, 10, 0, 0)
 /** A fixed instant: 2026-08-17 22:00 local (valley regime, idle window). */
@@ -27,6 +27,7 @@ describe('regimeAt', () => {
   })
 
   it('uses the valley regime from the switch on', () => {
+    expect(regimeAt(new Date('2026-08-16T16:00:00Z'), DEFAULT_REGIME_SWITCH_AT)).toBe('valley')
     expect(regimeAt(VALLEY_PEAK, DEFAULT_REGIME_SWITCH_AT)).toBe('valley')
   })
 
