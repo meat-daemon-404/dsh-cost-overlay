@@ -18,12 +18,13 @@
 ## Development & Verification
 
 ```bash
-pnpm install
-pnpm run check      # verify manifest version parity (package.json & marketplace.json)
-pnpm run typecheck  # tsc --noEmit
-pnpm test           # vitest unit tests
-pnpm run build      # emit lib/index.js, lib/client.js, and lib/types/
+npm install
+npm run check       # verify version parity across the manifests
+npm test            # pricing and projection unit tests
+npm run test:pack   # test the package checks on synthetic fixtures
 ```
+
+The current `npm run build` is a no-emit TypeScript check with unresolved SDK and client imports. It does not produce a distributable bundle. See the [package checks](./README.md#installation--usage) before attempting installation.
 
 ---
 
