@@ -24,14 +24,14 @@ git clone https://github.com/meat-daemon-404/dsh-cost-overlay.git
 cd dsh-cost-overlay
 npm install
 
-# Run the pricing and projection unit tests
-npm test
-
-# Build plugin bundle
-npm run build
+npm run check      # Compare package, DSH and marketplace versions
+npm test           # Pricing and projection unit tests
+npm run test:pack  # Exercise the package checks on isolated fixtures
 ```
 
-Register the plugin in your DSH `cordis.yml` configuration to enable the Web GUI cost overlay automatically.
+**Build status:** `npm run build` runs TypeScript with `noEmit`. The SDK and client imports are not yet aligned, and this command does not generate the declared `dist/` files. Passing unit tests does not mean the plugin is ready to install.
+
+`npm pack --dry-run` checks that both manifests agree on the host and client paths and that the archive includes nonempty host, client, type and marketplace files. It will fail until the artifacts exist. This checks package contents, not whether the plugin can run inside DSH.
 
 ## License
 
