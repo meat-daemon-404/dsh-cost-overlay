@@ -1,21 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { getTranslations, type Locale } from './locales.ts';
-import {
-  formatTokens,
-  formatYuan,
-  cacheHitRateOf,
-  cacheSavingsOf,
-  budgetUtilizationOf,
-  exportCostMarkdown,
-  type CostSnapshot,
-  type TurnUsage,
-} from '../core/pricing.ts';
+import { formatYuan } from '../core/pricing.ts';
+import { formatTokens, overlayMetrics, overlayReport, type OverlaySnapshot } from './overlay-snapshot.ts';
 
 declare global {
   interface Window {
     __DSH_COST_BRIDGE__?: {
-      subscribe(cb: (snap: CostSnapshot) => void): () => void;
-      getSnapshot(): CostSnapshot | null;
+      subscribe(cb: (snap: OverlaySnapshot) => void): () => void;
+      getSnapshot(): OverlaySnapshot | null;
       reset(): void;
       setBudget(yuan: number): void;
       setLocale?(locale: Locale): void;
@@ -23,7 +15,7 @@ declare global {
   }
 }
 
-const EMPTY_SNAPSHOT: CostSnapshot = {
+const EMPTY_SNAPSHOT: OverlaySnapshot = {
   sessionId: 'init',
   startedAt: Date.now(),
   totalPromptTokens: 0,
@@ -63,7 +55,7 @@ function loadSavedPos(): CornerPos {
 }
 
 export function CostOverlayApp({ initialLocale = 'zh' }: { initialLocale?: Locale }) {
-  const [snap, setSnap] = useState<CostSnapshot>(() => {
+  const [snap, setSnap] = useState<OverlaySnapshot>(() => {
     return window.__DSH_COST_BRIDGE__?.getSnapshot() ?? EMPTY_SNAPSHOT;
   });
   const [expanded, setExpanded] = useState<boolean>(() => {
@@ -106,7 +98,7 @@ export function CostOverlayApp({ initialLocale = 'zh' }: { initialLocale?: Local
     async (e: React.MouseEvent) => {
       e.stopPropagation();
       try {
-        const md = exportCostMarkdown(snap);
+        const md = overlayReport(snap);
         await navigator.clipboard.writeText(md);
         setCopiedReport(true);
         setTimeout(() => setCopiedReport(false), 1800);
@@ -123,9 +115,8 @@ export function CostOverlayApp({ initialLocale = 'zh' }: { initialLocale?: Local
   }, []);
 
   const t = getTranslations(locale);
-  const util = budgetUtilizationOf(snap);
-  const hitRate = cacheHitRateOf(snap);
-  const cacheSaved = cacheSavingsOf(snap);
+  const { utilization: util, hitRate, saved: cacheSaved } = overlayMetrics(snap);
+  const hitLabel = hitRate === null ? '—' : `${Math.round(hitRate * 100)}%`;
 
   // Status indicator color based on budget utilization
   const statusColor =
@@ -135,7 +126,7 @@ export function CostOverlayApp({ initialLocale = 'zh' }: { initialLocale?: Local
         ? '#f59e0b' // amber-500: approaching budget
         : '#10b981'; // emerald-500: healthy
 
-  const recentTurns: TurnUsage[] = snap.turns.slice(-6).reverse();
+  const recentTurns = snap.turns.slice(-6).reverse();
   const modelEntries = Object.values(snap.byModel);
 
   return (
@@ -198,7 +189,7 @@ export function CostOverlayApp({ initialLocale = 'zh' }: { initialLocale?: Local
         </span>
 
         {/* Cache hit badge if active */}
-        {snap.totalPromptTokens > 0 && (
+        {hitRate !== null && (
           <>
             <span style={{ color: 'rgba(255,255,255,0.25)' }}>·</span>
             <span
@@ -210,7 +201,7 @@ export function CostOverlayApp({ initialLocale = 'zh' }: { initialLocale?: Local
                 borderRadius: '999px',
               }}
             >
-              ⚡{Math.round(hitRate * 100)}%
+              ⚡{hitLabel}
             </span>
           </>
         )}
@@ -286,7 +277,7 @@ export function CostOverlayApp({ initialLocale = 'zh' }: { initialLocale?: Local
             <Row label={t['overlay.detail.totalTokens']} value={snap.totalTokens.toLocaleString()} />
             <Row
               label={t['overlay.detail.prompt']}
-              value={`${snap.totalPromptTokens.toLocaleString()} (${Math.round(hitRate * 100)}% ${t['overlay.turn.cached']})`}
+              value={`${snap.totalPromptTokens.toLocaleString()} (${hitLabel} ${t['overlay.turn.cached']})`}
             />
             <Row
               label={t['overlay.detail.completion']}
@@ -294,7 +285,7 @@ export function CostOverlayApp({ initialLocale = 'zh' }: { initialLocale?: Local
             />
             <Row
               label={t['overlay.detail.cacheSaved']}
-              value={`¥${formatYuan(cacheSaved)}`}
+              value={cacheSaved === null ? '—' : `¥${formatYuan(cacheSaved)}`}
               highlight="#34d399"
             />
             <Row
