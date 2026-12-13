@@ -14,7 +14,10 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "check": "node scripts/check-versions.mjs",
     "test": "vitest run",
+    "test:pack": "node --test tests/pack.test.mjs",
+    "prepack": "node scripts/check-pack.mjs",
     "prepublishOnly": "npm run build"
   },
   "dsh": {
